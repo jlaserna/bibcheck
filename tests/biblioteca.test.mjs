@@ -50,3 +50,30 @@ test("una comunicación sin actas pide ese campo y reconoce la sigla ICRA", () =
   assert.ok(avisos.includes("Falta Título de las actas."));
   assert.ok(avisos.some(m => m.includes("→ «IEEE International Conference on Robotics and Automation (ICRA)»")));
 });
+
+test("los campos obligatorios y DOI o URL se pueden quitar por tipo", () => {
+  const p = reglas.perfilInicial();
+  p.campos.journalArticle = ["volume", "@enlace"];
+  const ficha = articulo("A", { creators: [], date: "", DOI: "" });
+  const revisar = () => [...reglas.revisarBiblioteca([ficha], p).get("A")];
+  assert.ok(revisar().includes("Falta volume."));
+  assert.ok(revisar().some(m => m.includes("falta DOI o URL")));
+  ficha.volume = "1";
+  ficha.url = "https://example.org/paper";
+  assert.deepEqual(revisar(), []);
+});
+
+test("el catálogo se conserva al transferir JSON y rechaza alias ambiguos", () => {
+  const p = JSON.parse(JSON.stringify(reglas.perfilInicial()));
+  const revista = p.catalogo.find(e => e.sigla === "TRO");
+  revista.issn = ["15523098"];
+  revista.alias.push("Robotics test");
+  reglas.validarPerfil(p, {});
+  for (const nombre of ["Robotics test","Nombre alternativo sin catalogar"]) {
+    const ficha = articulo("A", {publicationTitle: nombre, ISSN: "1552-3098"});
+    assert.ok(reglas.revisarBiblioteca([ficha],p).get("A").some(m => m.includes("→ «IEEE Transactions on Robotics»")));
+  }
+  p.catalogo[0].alias.push("T-RO");
+  assert.throws(() => reglas.validarPerfil(p, {}), /comparten/);
+  assert.throws(() => reglas.validarPerfil({version: 2}, {}), /versión/);
+});

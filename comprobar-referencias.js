@@ -20,6 +20,8 @@ const congresos = [
   ["IEEE International Conference on Robotics and Automation (ICRA)", "icra", "IEEE International Conference on Robotics and Automation"],
   ["IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "iros", "IEEE/RSJ International Conference on Intelligent Robots and Systems"],
   ["IFAC World Congress"],
+  ["IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)", "cvpr", "IEEE/CVF Conference on Computer Vision and Pattern Recognition"],
+  ["IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops", "cvprws"],
 ];
 
 const camposPorTipo = {
@@ -32,39 +34,45 @@ const camposPorTipo = {
   preprint: [["repository", "Repositorio"]],
 };
 
-const identidad = nombre => nombre.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+function identidad(nombre) { return nombre.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase(); }
 const texto = (ficha, campo) => String(ficha[campo] ?? "");
 const presente = (ficha, campo) => Boolean(texto(ficha, campo).trim());
 const doiSimple = /^10\.\d{4,9}\/\S+$/iu;
 const anio = fecha => fecha.match(/\b[12]\d{3}\b/u)?.[0];
 const tieneEnlace = valor => /^https?:\/\/[^\s]+$/iu.test(valor);
 
-function nombreCanonico(nombre, catalogo, campo) {
+function nombreCanonico(nombre, catalogo, campo, issn = "") {
   const clave = identidad(nombre);
-  const candidato = catalogo.find(fila => fila.some(variante => identidad(variante) === clave));
+  const porNombre = catalogo.find(fila => [fila.nombre, fila.sigla, ...fila.alias].some(v => identidad(v) === clave));
+  const numeros = new Set(extraerISSN(issn));
+  const porISSN = catalogo.find(fila => fila.issn.some(n => numeros.has(n)));
+  if (porNombre && porISSN && porNombre.id !== porISSN.id) return "El ISSN y el nombre identifican revistas distintas.";
+  const candidato = porNombre || porISSN;
   if (!candidato) {
     return /^[A-Z0-9-]{2,8}$/u.test(nombre.trim()) || /^[a-z]{2,5}$/u.test(nombre.trim())
       ? `${campo} «${nombre}»: comprobar si es una sigla sin desarrollar.`
       : "";
   }
-  const [oficial] = candidato;
+  const oficial = candidato.nombre;
   return nombre === oficial ? "" : `${campo} «${nombre}» → «${oficial}».`;
 }
 
-function comprobar(ficha) {
+function comprobar(ficha, perfil, etiquetaCampo) {
   const errores = [];
   const tipo = ficha.itemType;
-  const obligatorios = [["title", "Título"], ...(camposPorTipo[tipo] ?? [])];
+  const requeridos = perfil.campos[tipo] ?? camposIniciales(tipo);
+  const etiquetas = Object.fromEntries([["title", "Título"], ...(camposPorTipo[tipo] ?? [])]);
+  const obligatorios = requeridos.filter(c => !c.startsWith("@")).map(c => [c, etiquetas[c] || etiquetaCampo(c)]);
   for (const [campo, etiqueta] of obligatorios) {
     if (!presente(ficha, campo)) errores.push(`Falta ${etiqueta}.`);
   }
   const articulo = ["journalArticle", "conferencePaper", "preprint"].includes(tipo);
-  if (!(ficha.creators ?? []).some(persona =>
+  if (requeridos.includes("@autor") && !(ficha.creators ?? []).some(persona =>
     (!articulo || persona.creatorType === "author") && (persona.name?.trim() || persona.lastName?.trim())
   )) {
     errores.push(articulo ? "Falta autor." : "Falta responsable de la obra.");
   }
-  if (!anio(texto(ficha, "date"))) errores.push("Falta un año de publicación verificable.");
+  if (requeridos.includes("@año") && !anio(texto(ficha, "date"))) errores.push("Falta un año de publicación verificable.");
 
   const doi = texto(ficha, "DOI");
   if (doi && !doiSimple.test(doi)) errores.push("Escribe el DOI como identificador, sin URL ni espacios.");
@@ -91,17 +99,17 @@ function comprobar(ficha) {
       errores.push("Se ha repetido el título de la obra en el campo de publicación.");
     }
   }
-  if ((articulo || ["computerProgram", "dataset", "webpage"].includes(tipo)) &&
+  if (requeridos.includes("@enlace") &&
       !doiSimple.test(doi) && !tieneEnlace(texto(ficha, "url"))) {
     errores.push("Contrastar la fuente: falta DOI o URL de la versión consultada.");
   }
 
   if (tipo === "journalArticle" && presente(ficha, "publicationTitle")) {
-    const problema = nombreCanonico(ficha.publicationTitle, revistas, "Publicación");
+    const problema = nombreCanonico(ficha.publicationTitle, perfil.catalogo.filter(e => e.tipo === "revista"), "Publicación", ficha.ISSN);
     if (problema) errores.push(problema);
   }
   if (tipo === "conferencePaper" && presente(ficha, "conferenceName")) {
-    const problema = nombreCanonico(ficha.conferenceName, congresos, "Conferencia");
+    const problema = nombreCanonico(ficha.conferenceName, perfil.catalogo.filter(e => e.tipo === "congreso"), "Conferencia");
     if (problema) errores.push(problema);
   }
   if (tipo === "conferencePaper" && presente(ficha, "proceedingsTitle") &&
@@ -118,8 +126,8 @@ function registrar(indice, id, entrada) {
   indice.set(id, grupo);
 }
 
-function revisarBiblioteca(fichas) {
-  const entradas = fichas.map(ficha => ({ ficha, errores: comprobar(ficha) }));
+function revisarBiblioteca(fichas, perfil = perfilInicial(), etiquetaCampo = campo => campo) {
+  const entradas = fichas.map(ficha => ({ ficha, errores: comprobar(ficha, perfil, etiquetaCampo) }));
   const porDoi = new Map();
   const porClave = new Map();
   const porEdicion = new Map();
@@ -163,4 +171,54 @@ function revisarBiblioteca(fichas) {
     }
   }
   return new Map(entradas.map(({ ficha, errores }) => [ficha.key, errores]));
+}
+
+function camposIniciales(tipo) {
+  const campos = ["title", "@autor", "@año", ...(camposPorTipo[tipo] ?? []).map(([campo]) => campo)];
+  if (["journalArticle", "conferencePaper", "preprint", "computerProgram", "dataset", "webpage"].includes(tipo)) campos.push("@enlace");
+  return campos;
+}
+
+function extraerISSN(valor = "") {
+  return (valor.toUpperCase().match(/\b\d{4}-?\d{3}[\dX]\b/g) ?? []).map(n => n.replace("-", ""));
+}
+
+function perfilInicial() {
+  const catalogo = [];
+  const siglas = {"Automatica": "AUTO", "Mathematical Programming": "MP", "Operations Research": "OR", "IFAC World Congress": "IFACWC"};
+  for (const [tipo, filas] of [["revista", revistas], ["congreso", congresos]]) {
+    for (const [nombre, ...alias] of filas) {
+      const sigla = siglas[nombre] || alias[0].toUpperCase();
+      catalogo.push({id: tipo + "-" + sigla.toLowerCase(), tipo, nombre, sigla, alias, issn: []});
+    }
+  }
+  return {version: 1, campos: {}, catalogo};
+}
+
+function validarPerfil(p, esquema) {
+  if (p?.version !== 1 || !p.campos || typeof p.campos !== "object" || Array.isArray(p.campos) || !Array.isArray(p.catalogo)) {
+    throw Error("El archivo debe ser un perfil BibCheck de versión 1.");
+  }
+  for (const [tipo, campos] of Object.entries(p.campos)) {
+    if (!Object.hasOwn(esquema, tipo) || !Array.isArray(campos) || campos.some(c => !Object.hasOwn(esquema[tipo], c))) {
+      throw Error("Tipo o campo desconocido en " + tipo);
+    }
+  }
+  const ids = new Set();
+  const nombres = new Map();
+  for (const e of p.catalogo) {
+    if (!e || !["revista", "congreso"].includes(e.tipo) || ![e.id,e.nombre,e.sigla].every(v => typeof v === "string" && v.trim()) ||
+        !Array.isArray(e.alias) || !e.alias.every(v => typeof v === "string" && v.trim()) ||
+        !Array.isArray(e.issn) || !e.issn.every(v => typeof v === "string" && /^\d{7}[\dX]$/.test(v))) {
+      throw Error("Revisa el nombre, la sigla, los alias y el ISSN de cada publicación.");
+    }
+    if (ids.has(e.id)) throw Error("Identificador de publicación duplicado.");
+    ids.add(e.id);
+    for (const v of [e.nombre,e.sigla,...e.alias,...e.issn]) {
+      const clave = e.tipo + "/" + identidad(v);
+      if (nombres.has(clave) && nombres.get(clave) !== e.id) throw Error("Dos publicaciones comparten «" + v + "».");
+      nombres.set(clave,e.id);
+    }
+  }
+  return p;
 }

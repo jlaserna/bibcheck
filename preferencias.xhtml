@@ -1,0 +1,23 @@
+<vbox onload="Zotero.BibCheck.abrirPanel(this)" xmlns:html="http://www.w3.org/1999/xhtml">
+  <html:section>
+    <html:h2>Campos obligatorios</html:h2>
+    <html:label>Tipo de entrada <html:select id="bc-tipo"/></html:label>
+    <html:div id="bc-campos" style="columns: 2; margin-block: 0.6em"/>
+    <html:h2>Revistas y congresos</html:h2>
+    <html:label>Buscar <html:input id="bc-buscar" type="search"/></html:label>
+    <html:select id="bc-lista" aria-label="Publicaciones" size="5" style="display:block;width:100%"/>
+    <html:button id="bc-nueva">Nueva publicación</html:button>
+    <html:fieldset>
+      <html:legend>Publicación seleccionada</html:legend>
+      <html:label>Tipo <html:select id="bc-clase"><html:option value="revista">Revista</html:option><html:option value="congreso">Congreso</html:option></html:select></html:label>
+      <html:p><html:label>Nombre oficial <html:input id="bc-nombre" size="45"/></html:label></html:p>
+      <html:label>Acrónimo <html:input id="bc-sigla"/></html:label>
+      <html:p><html:label>Alias, uno por línea <html:textarea id="bc-alias" rows="3"/></html:label></html:p>
+      <html:label>ISSN, separados por comas <html:input id="bc-issn"/></html:label>
+      <html:p><html:button id="bc-impacto">Ver fichas afectadas</html:button> <html:button id="bc-aplicar">Guardar publicación</html:button> <html:button id="bc-quitar">Quitar del catálogo</html:button></html:p>
+    </html:fieldset>
+    <html:h2>Perfil de BibCheck</html:h2>
+    <html:button id="bc-importar">Importar JSON…</html:button> <html:button id="bc-exportar">Exportar JSON…</html:button>
+    <html:p id="bc-estado" role="status" aria-live="polite"/>
+  </html:section>
+</vbox>

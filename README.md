@@ -1,10 +1,16 @@
 # BibCheck
 
-Extensión personal para revisar en Zotero la bibliografía de robótica, automática e investigación operativa. La versión 1.0.1 añade una columna de solo lectura en Mi biblioteca. Identifica datos ausentes, DOI redundantes, variantes de nombres y posibles duplicados.
+Extensión personal para revisar en Zotero la bibliografía de robótica, automática e investigación operativa. La versión 1.1.0 añade una columna de solo lectura en Mi biblioteca. Identifica datos ausentes, DOI redundantes, variantes de nombres y posibles duplicados.
 
 ## Uso
 
 Instala el XPI desde Herramientas → Extensiones → engranaje → Instalar complemento desde archivo. Activa **Revisión bibliográfica** con el menú contextual de las cabeceras. Ordena por la columna y corrige la ficha en Zotero. Las actualizaciones del XPI son manuales.
+
+## Ajustes de BibCheck
+
+En Ajustes → BibCheck selecciona un tipo de entrada y marca los campos que quieres exigir. Cada casilla se guarda al cambiarla. «DOI o URL» admite cualquiera de los dos. La columna se actualiza al cambiar el perfil.
+
+Busca una revista o congreso por nombre, acrónimo, ISSN o alias. Edita sus datos y pulsa **Guardar publicación**. Los alias se escriben uno por línea. Para llevar tus reglas a otro ordenador, usa **Exportar JSON** y después **Importar JSON** en el otro equipo.
 
 ## Desarrollo
 
@@ -23,5 +29,5 @@ node --test
 Cada mejora entra en una rama corta y pasa las pruebas antes de incorporarse a main. Cada versión lleva una etiqueta y su propio instalador. Para generar el XPI de una revisión confirmada, sustituye HEAD por su etiqueta cuando corresponda.
 
 ```sh
-git archive --format=zip --output=revision-bibliografica-1.0.1.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js
+git archive --format=zip --output=revision-bibliografica-1.1.0.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js panel.js preferencias.xhtml
 ```
