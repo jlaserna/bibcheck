@@ -1,0 +1,13 @@
+name: Comprobar la extensión
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: node --check bootstrap.js
+      - run: node --test
+      - name: Empaquetar desde el commit
+        run: git archive --format=zip --output=extension.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js

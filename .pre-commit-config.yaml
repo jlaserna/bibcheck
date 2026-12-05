@@ -1,0 +1,25 @@
+# Checks run before every commit (`pre-commit install` once per clone) and in
+# CI. Owned by the project: add the hooks it needs; `pre-commit autoupdate`
+# moves the pinned versions.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=5120]
+
+  - repo: local
+    hooks:
+      - id: validate-repo
+        name: repository checks (tools/validate_repo.py)
+        entry: python tools/validate_repo.py
+        language: system
+        pass_filenames: false
+        always_run: true

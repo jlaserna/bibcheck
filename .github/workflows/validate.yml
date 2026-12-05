@@ -1,0 +1,29 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      # LFS content is not downloaded: the checks read LFS pointers, which
+      # keeps CI fast and does not use LFS bandwidth.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          submodules: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Repository checks (LFS, naming, Markdown links and the checks of the project kind)
+        run: python tools/validate_repo.py

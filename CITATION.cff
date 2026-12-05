@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use bibcheck in your research, please cite it as below."
+type: software
+title: "bibcheck"
+abstract: "Bibliographic metadata review for Zotero."
+authors:
+  - family-names: "Laserna"
+    given-names: "Javier"
+repository-code: "https://github.com/jlaserna/bibcheck"
+# version and date-released are set at every release (docs/conventions/software-workflow.md)
+version: "1.0.1"
+# license: not decided yet (see LICENSE)

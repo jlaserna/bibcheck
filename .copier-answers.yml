@@ -1,0 +1,16 @@
+# Written by Copier: answers used to generate this project. Do not edit by hand;
+# change them with `copier update --data key=value` or by answering again.
+_commit: v0.2.1
+_src_path: ../project-template
+author_email: ''
+author_family_names: Laserna
+author_given_names: Javier
+author_orcid: ''
+description: Bibliographic metadata review for Zotero.
+github_owner: jlaserna
+institution: ''
+kind: library
+languages: []
+license: ''
+package_name: bibcheck
+project_name: bibcheck

@@ -1,0 +1,7 @@
+bibcheck: licence not decided yet
+
+No licence has been chosen for this repository. Until one is written here, the
+default copyright rules apply: all rights are reserved by the authors.
+
+Third-party material (vendor CAD models, datasheets and everything under
+docs/reference/ and archive/) keeps its own licence.

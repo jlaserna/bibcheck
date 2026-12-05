@@ -1,0 +1,21 @@
+# Facts about this project that the tools read (tools/validate_repo.py).
+# Update it when the layout changes.
+
+[project]
+name = "bibcheck"
+kind = "library"
+
+[code]
+# Python package and folders that hold tests (the validator warns if none has any).
+package = "bibcheck"
+tests = ["tests"]
+
+[validate]
+# Documented exceptions, "<check> <glob>  # reason". Every entry is debt.
+allow = [
+  "naming docs/reference/**  # third-party material keeps its names",
+  "naming archive/**  # read-only history",
+  "naming 3rdparty/**  # third-party code keeps its names",
+]
+# Binary files larger than this (KiB) must be stored in Git LFS.
+lfs_max_kb = 5120
