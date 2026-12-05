@@ -1,3 +1,3 @@
 # Estado del proyecto
 
-La base es la versión 1.0.1 probada en Zotero 10.0.8. Las pruebas se ejecutan con Node. El [diseño](diseno.md) describe la evolución acordada. El próximo incremento es el panel de campos por tipo y el catálogo editable. Las claves, la revisión previa de importación y la prueba de Overleaf siguen pendientes.
+La versión 1.1.0 incorpora el panel de campos, el catálogo y el intercambio del perfil JSON. El siguiente incremento del [diseño](diseno.md) son las claves de cita. La revisión de importaciones BibTeX y la prueba de Overleaf siguen pendientes.

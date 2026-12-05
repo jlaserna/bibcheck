@@ -10,4 +10,4 @@ jobs:
       - run: node --check bootstrap.js
       - run: node --test
       - name: Empaquetar desde el commit
-        run: git archive --format=zip --output=extension.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js
+        run: git archive --format=zip --output=extension.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js panel.js preferencias.xhtml
