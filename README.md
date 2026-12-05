@@ -1,10 +1,10 @@
 # BibCheck
 
-Extensión personal para revisar en Zotero la bibliografía de robótica, automática e investigación operativa. La versión 1.1.0 añade una columna de solo lectura en Mi biblioteca. Identifica datos ausentes, DOI redundantes, variantes de nombres y posibles duplicados.
+Extensión personal para revisar en Zotero la bibliografía de robótica, automática e investigación operativa. La versión 1.1.1 añade una columna de solo lectura en Mi biblioteca. Identifica datos ausentes, DOI redundantes, variantes de nombres y posibles duplicados.
 
 ## Uso
 
-Instala el XPI desde Herramientas → Extensiones → engranaje → Instalar complemento desde archivo. Activa **Revisión bibliográfica** con el menú contextual de las cabeceras. Ordena por la columna y corrige la ficha en Zotero. Las actualizaciones del XPI son manuales.
+Instala el XPI desde Herramientas → Extensiones → engranaje → Instalar complemento desde archivo. Activa **Revisión bibliográfica** con el menú contextual de las cabeceras. Ordena por la columna y corrige la ficha en Zotero. Desde la versión 1.1.1, Zotero busca las actualizaciones en GitHub Releases. Para pasar de versiones anteriores, instala una vez el XPI de la [última versión](https://github.com/jlaserna/bibcheck/releases/latest).
 
 ## Ajustes de BibCheck
 
@@ -29,5 +29,7 @@ node --test
 Cada mejora entra en una rama corta y pasa las pruebas antes de incorporarse a main. Cada versión lleva una etiqueta y su propio instalador. Para generar el XPI de una revisión confirmada, sustituye HEAD por su etiqueta cuando corresponda.
 
 ```sh
-git archive --format=zip --output=revision-bibliografica-1.1.0.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js panel.js preferencias.xhtml
+git archive --format=zip --output=revision-bibliografica-1.1.1.xpi HEAD manifest.json bootstrap.js comprobar-referencias.js panel.js preferencias.xhtml
 ```
+
+Para publicar una actualización, cambia la versión del manifiesto y sube su etiqueta estable (por ejemplo, v1.1.1). GitHub Actions construye el XPI desde ese commit y publica el índice updates.json junto al instalador.

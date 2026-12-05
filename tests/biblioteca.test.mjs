@@ -22,7 +22,7 @@ test("el manifiesto conserva la identidad y los campos exigidos por Zotero 10", 
   assert.equal(manifest_version, 2);
   assert.match(version, /^\d+\.\d+\.\d+$/);
   assert.equal(zotero.id, "revision-bibliografica@jlaserna.es");
-  assert.equal(new URL(zotero.update_url).protocol, "https:");
+  assert.equal(zotero.update_url, "https://github.com/jlaserna/bibcheck/releases/latest/download/updates.json");
   assert.ok(zotero.strict_min_version);
   assert.ok(zotero.strict_max_version);
 });

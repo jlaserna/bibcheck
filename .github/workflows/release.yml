@@ -1,0 +1,25 @@
+name: Publicar extensión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test
+      - name: Preparar XPI y manifiesto de actualización
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node tools/release.mjs "$TAG"
+      - name: Publicar ambos archivos en la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" build/*.xpi build/updates.json --verify-tag --title "BibCheck ${TAG#v}" --generate-notes
